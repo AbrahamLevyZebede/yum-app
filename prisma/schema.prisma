@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  referralCode String   @unique
+  usedReferral String?
+  balance      Float    @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  addresses    Address[]
+  sentTx       Transaction[] @relation("SentTx")
+  receivedTx   Transaction[] @relation("ReceivedTx")
+  orders       Order[]
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  label     String   @default("Home")
+  street    String
+  apt       String?
+  city      String   @default("Panama City")
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  type        String
+  amount      Float
+  description String
+  fromUserId  String?
+  toUserId    String?
+  createdAt   DateTime @default(now())
+
+  fromUser    User?    @relation("SentTx", fields: [fromUserId], references: [id])
+  toUser      User?    @relation("ReceivedTx", fields: [toUserId], references: [id])
+}
+
+model Restaurant {
+  id           String     @id @default(cuid())
+  name         String
+  cuisine      String     @default("[]")
+  rating       Float      @default(0)
+  reviews      Int        @default(0)
+  deliveryTime Int        @default(30)
+  distance     String     @default("")
+  priceLevel   String     @default("$$")
+  cashback     Boolean    @default(false)
+  address      String     @default("")
+  hours        String     @default("")
+  deliveryFee  Float      @default(0)
+  image        String     @default("")
+  active       Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  menuItems    MenuItem[]
+  orders       Order[]
+}
+
+model MenuItem {
+  id           String     @id @default(cuid())
+  restaurantId String
+  name         String
+  description  String     @default("")
+  price        Float
+  image        String     @default("")
+  popular      Boolean    @default(false)
+
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  userId         String?
+  restaurantId   String
+  restaurantName String
+  status         String      @default("pending")
+  subtotal       Float
+  deliveryFee    Float       @default(0)
+  serviceFee     Float       @default(0)
+  total          Float
+  address        String      @default("")
+  notes          String      @default("")
+  payment        String      @default("yum")
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  user           User?       @relation(fields: [userId], references: [id])
+  restaurant     Restaurant  @relation(fields: [restaurantId], references: [id])
+  items          OrderItem[]
+}
+
+model OrderItem {
+  id         String  @id @default(cuid())
+  orderId    String
+  menuItemId String  @default("")
+  name       String
+  price      Float
+  qty        Int
+
+  order      Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}

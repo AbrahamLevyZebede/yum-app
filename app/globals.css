@@ -1,26 +1,261 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --primary: #6B6CF2;
+  --primary-light: #EEEEFF;
+  --primary-dark: #5557D4;
+  --green: #22C55E;
+  --background: #FFFFFF;
+  --surface: #F7F7FB;
+  --border: #E8E8EF;
+  --text-primary: #0F0F1A;
+  --text-secondary: #6B6B80;
+  --text-muted: #A0A0B0;
+  --danger: #EF4444;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+*, *::before, *::after { box-sizing: border-box; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Lock body — only the phone interior scrolls */
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  background: #E8E8F0;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+
+/* ── iPhone 17 frame: 393 × 852 logical pts ── */
+.phone-shell {
+  width: 393px;
+  height: 852px;          /* fixed — never grows with content */
+  background: white;
+  border-radius: 50px;
+  box-shadow: 0 28px 90px rgba(0,0,0,0.25), 0 0 0 11px #1A1A1A, 0 0 0 13px #333;
+  overflow: hidden;       /* clip everything inside */
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+/* Mobile: fill the full viewport */
+@media (max-width: 430px) {
+  body { background: white; }
+  .phone-shell {
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* ── Screen wrapper (fills the phone, never overflows) ── */
+.screen {
+  flex: 1;
+  min-height: 0;           /* required for flex children to shrink */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: white;
+  position: relative;
+  animation: fadeIn 0.2s ease;
+}
+
+/* ── The scrollable content area inside a screen ── */
+.screen-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.screen-scroll::-webkit-scrollbar { display: none; }
+* { scrollbar-width: none; }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(30px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.slide-in { animation: slideInRight 0.25s ease; }
+
+/* Drawer */
+@keyframes drawerSlide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+.drawer-panel { animation: drawerSlide 0.25s ease; }
+
+/* Bottom nav */
+.bottom-nav {
+  display: flex;
+  background: white;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 16px;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  background: none;
+  border: none;
+  transition: color 0.15s;
+}
+
+.nav-btn.active { color: var(--primary); }
+
+/* Inputs */
+.yum-input {
+  width: 100%;
+  padding: 15px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  font-size: 15px;
+  outline: none;
+  background: white;
+  color: var(--text-primary);
+  transition: border-color 0.15s;
+  font-family: inherit;
+}
+
+.yum-input:focus { border-color: var(--primary); }
+.yum-input::placeholder { color: var(--text-muted); }
+
+/* Buttons */
+.btn-primary {
+  width: 100%;
+  padding: 18px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { background: #C0C0E8; cursor: not-allowed; }
+
+.btn-outline {
+  width: 100%;
+  padding: 16px;
+  background: white;
+  color: var(--text-primary);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+}
+
+/* Badges */
+.badge-cashback {
+  background: var(--green);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.tag {
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+/* Category pills */
+.cat-pill {
+  flex-shrink: 0;
+  padding: 8px 18px;
+  border-radius: 22px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1.5px solid var(--border);
+  background: white;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.cat-pill.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+/* Onboarding dots */
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 4px;
+  background: var(--border);
+  transition: all 0.3s;
+}
+
+.dot.active { width: 24px; background: var(--primary); }
+
+/* Status tracking */
+.status-dot {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.status-dot.done {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.status-line {
+  width: 2px; height: 32px;
+  background: var(--border);
+  margin-left: 13px;
+}
+
+.status-line.done { background: var(--primary); }
